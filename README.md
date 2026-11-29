@@ -1,17 +1,169 @@
-# cinema_app
+# Практична робота №7
 
-A new Flutter project.
+## Роутинг і навігація в Flutter
 
-## Getting Started
+**Варіант 4 — Кінотеатр**
 
-This project is a starting point for a Flutter application.
+## Опис застосунку
 
-A few resources to get you started if this is your first Flutter project:
+Застосунок для перегляду афіші кінотеатру, вибору сеансів, місць у залі та купівлі квитків.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Для навігації використано пакет go_router. Дані тестові, зберігаються в оперативній пам'яті без використання бази даних.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Реалізований функціонал
+
+- Три вкладки: «Афіша», «Мої квитки», «Профіль».
+- Перегляд афіші за обраною датою.
+- Перегляд фільмів та розкладу сеансів.
+- Авторизація користувача.
+- Вибір місць у залі.
+- Купівля та перегляд квитків.
+- Прихований розділ адміністратора.
+- Обмеження доступу до захищених маршрутів.
+- Підтвердження виходу без збереження обраних місць.
+- Обробка невідомих маршрутів.
+
+## Карта маршрутів
+
+| Маршрут | Екран | Захист |
+|---|---|---|
+| /movies?date=... | Афіша | Немає |
+| /movies/:movieId | Фільм | Немає |
+| /movies/:movieId/session/:sessionId | Сеанс | Немає |
+| /movies/:movieId/session/:sessionId/seats | Вибір місць | Потрібен вхід |
+| /tickets | Мої квитки | Потрібен вхід |
+| /profile | Профіль | Немає |
+| /login | Авторизація | Немає |
+| /admin | Панель адміністратора | Роль адміністратора |
+
+## Особливості навігації
+
+- StatefulShellRoute.indexedStack — нижня навігація зі збереженням стану вкладок.
+- redirect та refreshListenable — захист маршрутів і повернення після авторизації.
+- context.push та context.pop — повернення обраних місць на екран сеансу.
+- parentNavigatorKey — відкриття схеми залу поверх нижньої панелі.
+- PopScope — підтвердження виходу з незбереженими змінами.
+- errorBuilder — обробка невідомих маршрутів.
+
+## Запуск застосунку
+
+    flutter pub get
+    flutter run -d chrome
+
+## Deep link
+
+Для відкриття конкретного фільму передбачено посилання:
+
+    cinema://app/movies/1
+
+Налаштування виконано у файлах:
+
+- android/app/src/main/AndroidManifest.xml
+- ios/Runner/Info.plist
+
+Команда для перевірки на Android:
+
+    adb shell am start -a android.intent.action.VIEW -d "cinema://app/movies/1"
+
+Команда для перевірки на iOS:
+
+    xcrun simctl openurl booted "cinema://app/movies/1"
+
+У браузері перевірено відкриття фільму за прямим маршрутом:
+
+    /#/movies/1
+
+Перевірка мобільного deep link не проводилася через проблему із запуском Android-емулятора. Вебмаршрутизація перевірялася окремо в Chrome.
+
+## Скриншоти
+
+### Вибір місць
+
+![Вибір місць](docs/seats_selected.jpg)
+
+![Обрані місця](docs/seats_selected2.jpg)
+
+### Придбані квитки
+
+![Мої квитки](docs/tickets_purchased.jpg)
+
+### Підтвердження виходу
+
+![Підтвердження виходу](docs/exit_confirmation.jpg)
+
+![Діалог підтвердження](docs/exit_confirmation1.jpg)
+
+### Авторизація та захист маршрутів
+
+![Перенаправлення на авторизацію](docs/guest_redirect.jpg)
+
+![Повернення після авторизації](docs/login_return.jpg)
+
+### Розділ адміністратора
+
+![Вхід адміністратора](docs/admin_login.jpg)
+
+![Панель адміністратора](docs/admin_allowed.jpg)
+
+При спробі звичайного користувача відкрити маршрут /admin відбувається автоматичне перенаправлення на /movies.
+
+### Відкриття фільму за прямим посиланням у браузері
+
+![Пряме посилання](docs/direct_link.jpg)
+
+## Труднощі під час виконання
+
+Під час реалізації захисту маршрутів необхідно було забезпечити повернення користувача на початкову сторінку після авторизації. Для цього використано параметр from.
+
+Для збереження стану вкладок використано StatefulShellRoute.indexedStack.
+
+Під час запуску Android-емулятора виникла проблема: пристрій залишався у стані offline навіть після перезапуску ADB. Тому функціональне тестування застосунку продовжено у Chrome. Мобільний deep link залишився неперевіреним.
+
+## Перевірка коду
+
+    flutter analyze
+    flutter test
+
+Результати:
+
+- flutter analyze — No issues found!
+- flutter test — All tests passed!
+
+## Висновок
+
+Під час виконання практичної роботи реалізовано застосунок кінотеатру та опрацьовано основні механізми навігації у Flutter: вкладені маршрути, параметри маршрутів, захист доступу, збереження стану вкладок і повернення даних між екранами.
+
+## Використання штучного інтелекту
+
+Під час виконання практичної роботи мною використовувався ChatGPT, який допоміг розібратися з вимогами завдання, поставленого в методичних рекомендаціях, та особливостями маршрутизації і навігації у Flutter.
+
+**Приклади запитів до ШІ:**
+
+- Чому у профілі залишився видимим напис «Адміністратор»?
+- Допоможи реалізувати підтвердження виходу з екрана вибору місць за допомогою PopScope.
+- Як зробити так, щоб після авторизації користувач повертався на сторінку, яку хотів відкрити до входу?
+
+**Фрагмент згенерованого коду, використаного в роботі:**
+
+```dart
+redirect: (context, state) {
+  final path = state.uri.path;
+
+  final protected =
+      path == '/tickets' || path == '/admin' || path.endsWith('/seats');
+
+  if (protected && !appState.isLoggedIn) {
+    return '/login?from=${Uri.encodeComponent(state.uri.toString())}';
+  }
+
+  if (path == '/admin' && !appState.isAdmin) {
+    return '/movies';
+  }
+
+  if (path == '/login' && appState.isLoggedIn) {
+    return state.uri.queryParameters['from'] ?? '/profile';
+  }
+
+  return null;
+},
+```
