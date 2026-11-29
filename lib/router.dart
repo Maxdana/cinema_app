@@ -11,6 +11,9 @@ import 'screens/tickets_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/admin_screen.dart';
+import 'screens/seats_screen.dart';
+
+final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 String getDate(GoRouterState state) {
   final date = state.uri.queryParameters['date'];
@@ -23,6 +26,7 @@ String getDate(GoRouterState state) {
 }
 
 final router = GoRouter(
+  navigatorKey: rootNavigatorKey,
   initialLocation: '/movies',
   refreshListenable: appState,
   redirect: (context, state) {
@@ -108,6 +112,13 @@ final router = GoRouter(
                           sessionId: state.pathParameters['sessionId']!,
                         );
                       },
+                      routes: [
+                        GoRoute(
+                          path: 'seats',
+                          parentNavigatorKey: rootNavigatorKey,
+                          builder: (context, state) => const SeatsScreen(),
+                        ),
+                      ],
                     ),
                   ],
                 ),

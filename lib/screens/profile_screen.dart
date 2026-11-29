@@ -17,12 +17,11 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                const Icon(Icons.person, size: 64),
+                const SizedBox(height: 16),
                 Text(
-                  appState.isAdmin
-                      ? 'Адміністратор'
-                      : appState.isLoggedIn
-                      ? 'Користувач'
-                      : 'Гість',
+                  appState.isLoggedIn ? appState.name : 'Гість',
+                  style: const TextStyle(fontSize: 24),
                 ),
                 const SizedBox(height: 16),
                 if (appState.isLoggedIn)
