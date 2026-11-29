@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'app_state.dart';
 import 'models/movie.dart';
 import 'screens/home_screen.dart';
 import 'screens/movies_screen.dart';
@@ -8,6 +9,8 @@ import 'screens/movie_screen.dart';
 import 'screens/session_screen.dart';
 import 'screens/tickets_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/admin_screen.dart';
 
 String getDate(GoRouterState state) {
   final date = state.uri.queryParameters['date'];
@@ -21,6 +24,27 @@ String getDate(GoRouterState state) {
 
 final router = GoRouter(
   initialLocation: '/movies',
+  refreshListenable: appState,
+  redirect: (context, state) {
+    final path = state.uri.path;
+
+    final protected =
+        path == '/tickets' || path == '/admin' || path.endsWith('/seats');
+
+    if (protected && !appState.isLoggedIn) {
+      return '/login?from=${Uri.encodeComponent(state.uri.toString())}';
+    }
+
+    if (path == '/admin' && !appState.isAdmin) {
+      return '/movies';
+    }
+
+    if (path == '/login' && appState.isLoggedIn) {
+      return state.uri.queryParameters['from'] ?? '/profile';
+    }
+
+    return null;
+  },
   errorBuilder: (context, state) => Scaffold(
     appBar: AppBar(title: const Text('Помилка')),
     body: Center(
@@ -31,6 +55,8 @@ final router = GoRouter(
     ),
   ),
   routes: [
+    GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+    GoRoute(path: '/admin', builder: (context, state) => const AdminScreen()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return HomeScreen(navigationShell: navigationShell);
@@ -48,9 +74,11 @@ final router = GoRouter(
                   path: ':movieId',
                   redirect: (context, state) {
                     final id = state.pathParameters['movieId'];
+
                     if (!movies.any((movie) => movie.id == id)) {
                       return '/not-found';
                     }
+
                     return null;
                   },
                   builder: (context, state) {
